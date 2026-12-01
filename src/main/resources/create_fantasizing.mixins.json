@@ -19,9 +19,11 @@
     "FluidTargetsMixin",
     "GirderBlockMixin",
     "MountedStorageManagerMixin",
+    "PlacementInfoAccessor",
     "ShaftBlockMixin",
     "TrackBlockItemMixin",
-    "TrackPaverMixin"
+    "TrackPaverMixin",
+    "TrackPlacementMixin"
   ],
   "injectors": {
     "defaultRequire": 1
