@@ -1,5 +1,7 @@
 package dev.hail.create_fantasizing.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.simibubi.create.content.trains.track.TrackBlockItem;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import dev.hail.create_fantasizing.block.CFABlocks;
@@ -13,7 +15,6 @@ import net.minecraft.world.item.context.UseOnContext;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
@@ -35,15 +36,16 @@ public abstract class TrackBlockItemMixin {
         CFAGirderTypeTracker.clear();
     }
 
-    @Redirect(
+    @WrapOperation(
             method = "useOn",
             at = @At(value = "INVOKE",
                     target = "Lcom/tterrag/registrate/util/entry/BlockEntry;isIn(Lnet/minecraft/world/item/ItemStack;)Z")
     )
-    private boolean cfa$acceptSturdyGirder(BlockEntry<?> entry, ItemStack stack, UseOnContext pContext) {
-        if (entry.isIn(stack) || CFABlocks.STURDY_GIRDER.isIn(stack))
+    private boolean cfa$acceptSturdyGirder(BlockEntry<?> entry, ItemStack stack, Operation<Boolean> original, UseOnContext pContext) {
+        if (entry.isIn(stack) || CFABlocks.STURDY_GIRDER.isIn(stack)){
             if (!pContext.getLevel().isClientSide && pContext.getPlayer() instanceof ServerPlayer serverPlayer && CFABlocks.STURDY_GIRDER.isIn(stack))
                 CFATriggers.STURDY_GIRDER_TRACK.get().trigger(serverPlayer);
-        return entry.isIn(stack) || CFABlocks.STURDY_GIRDER.isIn(stack);
+        }
+        return original.call(entry, stack) || CFABlocks.STURDY_GIRDER.isIn(stack);
     }
 }

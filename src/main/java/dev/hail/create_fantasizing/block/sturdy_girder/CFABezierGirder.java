@@ -8,7 +8,7 @@ package dev.hail.create_fantasizing.block.sturdy_girder;
  */
 public interface CFABezierGirder {
 
-    boolean isSturdyGirder();
+    boolean cfa$isSturdyGirder();
 
-    void setSturdyGirder(boolean sturdy);
+    void cfa$setSturdyGirder(boolean sturdy);
 }

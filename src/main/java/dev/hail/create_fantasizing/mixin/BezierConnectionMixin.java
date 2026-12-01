@@ -1,6 +1,7 @@
 package dev.hail.create_fantasizing.mixin;
 
-import com.simibubi.create.AllBlocks;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.simibubi.create.content.trains.track.BezierConnection;
 import com.simibubi.create.content.trains.track.TrackMaterial;
 import com.tterrag.registrate.util.entry.BlockEntry;
@@ -34,12 +35,12 @@ public abstract class BezierConnectionMixin implements CFABezierGirder {
     private boolean cfa$sturdyGirder;
 
     @Override
-    public boolean isSturdyGirder() {
+    public boolean cfa$isSturdyGirder() {
         return cfa$sturdyGirder;
     }
 
     @Override
-    public void setSturdyGirder(boolean sturdy) {
+    public void cfa$setSturdyGirder(boolean sturdy) {
         cfa$sturdyGirder = sturdy;
     }
 
@@ -55,8 +56,8 @@ public abstract class BezierConnectionMixin implements CFABezierGirder {
     }
 
     @Inject(method = "<init>(Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/core/BlockPos;)V", at = @At("TAIL"))
-    private void cfa$readFromTag(CompoundTag tag, BlockPos localTo, CallbackInfo ci) {
-        cfa$sturdyGirder = tag.getBoolean("SturdyGirder");
+    private void cfa$readFromTag(CompoundTag compound, BlockPos localTo, CallbackInfo ci) {
+        cfa$sturdyGirder = compound.getBoolean("SturdyGirder");
     }
 
     @Inject(method = "<init>(Lnet/minecraft/network/FriendlyByteBuf;)V", at = @At("TAIL"))
@@ -67,7 +68,7 @@ public abstract class BezierConnectionMixin implements CFABezierGirder {
     @Inject(method = "secondary", at = @At("RETURN"))
     private void cfa$copyToSecondary(CallbackInfoReturnable<BezierConnection> cir) {
         if (cir.getReturnValue() instanceof CFABezierGirder other)
-            other.setSturdyGirder(cfa$sturdyGirder);
+            other.cfa$setSturdyGirder(cfa$sturdyGirder);
     }
 
     @Inject(
@@ -76,7 +77,7 @@ public abstract class BezierConnectionMixin implements CFABezierGirder {
     )
     private void cfa$copyToClone(CallbackInfoReturnable<BezierConnection> cir) {
         if (cir.getReturnValue() instanceof CFABezierGirder other)
-            other.setSturdyGirder(cfa$sturdyGirder);
+            other.cfa$setSturdyGirder(cfa$sturdyGirder);
     }
 
     @Inject(
@@ -93,22 +94,22 @@ public abstract class BezierConnectionMixin implements CFABezierGirder {
         buffer.writeBoolean(cfa$sturdyGirder);
     }
 
-    @Redirect(
+    @WrapOperation(
             method = "addItemsToPlayer",
             at = @At(value = "INVOKE",
                     target = "Lcom/tterrag/registrate/util/entry/BlockEntry;asStack(I)Lnet/minecraft/world/item/ItemStack;")
     )
-    private ItemStack cfa$refundGirders(BlockEntry<?> entry, int count) {
-        return (cfa$sturdyGirder ? CFABlocks.STURDY_GIRDER : AllBlocks.METAL_GIRDER).asStack(count);
+    private ItemStack cfa$refundGirders(BlockEntry<?> entry, int count, Operation<ItemStack> original) {
+        return cfa$sturdyGirder ? CFABlocks.STURDY_GIRDER.asStack(count) : original.call(entry, count);
     }
 
-    @Redirect(
+    @WrapOperation(
             method = "spawnItems",
             at = @At(value = "INVOKE",
                     target = "Lcom/tterrag/registrate/util/entry/BlockEntry;asStack()Lnet/minecraft/world/item/ItemStack;")
     )
-    private ItemStack cfa$dropGirder(BlockEntry<?> entry) {
-        return (cfa$sturdyGirder ? CFABlocks.STURDY_GIRDER : AllBlocks.METAL_GIRDER).asStack();
+    private ItemStack cfa$dropGirder(BlockEntry<?> entry, Operation<ItemStack> original) {
+        return cfa$sturdyGirder ? CFABlocks.STURDY_GIRDER.asStack() : original.call(entry);
     }
 
     @Redirect(

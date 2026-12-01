@@ -18,12 +18,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class TrackVisualBezierTrackVisualMixin {
 
     @Inject(method = "<init>", at = @At("HEAD"))
-    private static void cfa$beginGirderVisual(TrackVisual outer, BezierConnection connection, CallbackInfo ci) {
-        CFAGirderRenderContext.set(connection instanceof CFABezierGirder girder && girder.isSturdyGirder());
+    private static void cfa$beginGirderVisual(TrackVisual bc, BezierConnection pose, CallbackInfo ci) {
+        CFAGirderRenderContext.set(pose instanceof CFABezierGirder girder && girder.cfa$isSturdyGirder());
     }
 
     @Inject(method = "<init>", at = @At("RETURN"))
-    private static void cfa$endGirderVisual(TrackVisual outer, BezierConnection connection, CallbackInfo ci) {
+    private static void cfa$endGirderVisual(TrackVisual bc, BezierConnection pose, CallbackInfo ci) {
         CFAGirderRenderContext.clear();
     }
 }

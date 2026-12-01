@@ -48,7 +48,7 @@ public abstract class TrackRendererMixin {
     )
     private static PartialModel cfa$sturdyGirderModel(PartialModel model) {
         BezierConnection connection = cfa$currentConnection.get();
-        if (!(connection instanceof CFABezierGirder girder) || !girder.isSturdyGirder())
+        if (!(connection instanceof CFABezierGirder girder) || !girder.cfa$isSturdyGirder())
             return model;
 
         if (model == AllPartialModels.GIRDER_SEGMENT_MIDDLE)

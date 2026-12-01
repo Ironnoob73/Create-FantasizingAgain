@@ -112,7 +112,8 @@ dependencies {
     runtimeOnly "maven.modrinth:libipn:neoforge-1.21.1-6.6.2"
     runtimeOnly "maven.modrinth:kotlin-for-forge:5.10.0"
 
-    //implementation "curse.maven:steam-n-rails-neoforge-1414670:8522154"
+    implementation "curse.maven:create-more-girder-1371561:8690343"
+    implementation "curse.maven:strut-your-stuff-1486746:8812965"
 }
 
 tasks.withType(ProcessResources).configureEach {
